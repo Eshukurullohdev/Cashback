@@ -2,167 +2,178 @@
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Usta - Mijoz Tafsilotlari</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
-        .card-shadow { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); }
-        .glass-header { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,0.05); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        #confirmModal::backdrop { background: rgba(15, 23, 42, .6); backdrop-filter: blur(4px); }
+        #confirmModal[open] { animation: pop .25s cubic-bezier(.2, 1.4, .4, 1); }
+        @keyframes pop { from { transform: scale(.85); opacity: 0; } }
     </style>
 </head>
-<body class="pb-10">
+<body class="min-h-screen bg-slate-100 text-slate-900 pb-10">
 
-<div class="glass-header sticky top-0 z-50 px-4 py-4 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-        <a href="javascript:history.back()" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-600 active:scale-90 transition">
+<header class="bg-[#0b1530] text-white px-5 pt-5 pb-16">
+    <div class="max-w-md mx-auto flex items-center gap-3">
+        <a href="{% url 'dashboard' %}" aria-label="Orqaga" class="flex h-10 w-10 items-center justify-center rounded-full bg-white/10">
             <i class="fas fa-arrow-left"></i>
         </a>
-        <h1 class="text-lg font-bold text-gray-800">Mijoz profili</h1>
+        <h1 class="text-lg font-extrabold">Mijoz profili</h1>
     </div>
-    <div class="flex items-center gap-2 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-100">
-        <i class="fas fa-crown text-amber-500 text-xs"></i>
-        <span class="text-xs font-bold text-blue-700">VIP Mijoz</span>
-    </div>
-</div>
+</header>
 
-<main class="p-4 space-y-5">
+<main class="max-w-md mx-auto px-4 -mt-10 space-y-3">
 
-    <div class="bg-white rounded-3xl p-5 card-shadow flex items-center gap-4">
-        <div class="relative">
+    {% for message in messages %}
+        <p class="rounded-2xl p-4 text-sm font-bold shadow {% if message.tags == 'error' %}bg-red-50 text-red-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">
+            {{ message }}
+        </p>
+    {% endfor %}
+
+    <!-- MIJOZ VA BALANS -->
+    <section class="rounded-3xl bg-white p-4 shadow-xl">
+        <div class="flex items-center gap-3">
             {% if user.profile_image %}
-                <img src="{{ user.profile_image.url }}" class="w-16 h-16 rounded-2xl object-cover ring-4 ring-blue-50">
+                <img src="{{ user.profile_image.url }}" alt="" class="h-14 w-14 rounded-full object-cover">
             {% else %}
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xl font-bold">
-                    {{ user.full_name|slice:":1" }}
-                </div>
+                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-xl font-extrabold text-indigo-700">
+                    {{ user.full_name|default:"M"|slice:":1" }}
+                </span>
             {% endif %}
-            <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 border-2 border-white rounded-full"></div>
-        </div>
-        <div>
-            <h2 class="text-xl font-bold text-gray-800">{{ user.full_name }}</h2>
-            <p class="text-gray-500 text-sm"><i class="fas fa-phone-alt mr-1 text-xs"></i> {{ user.phone }}</p>
-        </div>
-    </div>
-
-    <div class="bg-gradient-to-br from-indigo-600 to-blue-700 rounded-3xl p-6 text-white card-shadow relative overflow-hidden">
-        <div class="relative z-10">
-            <p class="text-indigo-100 text-sm font-medium opacity-80">Joriy Cashback balansi</p>
-            <div class="flex items-baseline gap-2 mt-1">
-                <span class="text-4xl font-black">{{ user.cashback_balance }}</span>
-                <span class="text-indigo-200 font-medium text-sm">so'm</span>
+            <div class="min-w-0">
+                <h2 class="truncate text-lg font-extrabold">{{ user.full_name|default:"Mijoz" }}</h2>
+                <a href="tel:{{ user.phone }}" class="text-sm text-slate-500">{{ user.phone }}</a>
             </div>
         </div>
-        <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white opacity-10 rounded-full"></div>
-        <i class="fas fa-coins absolute right-6 top-6 text-4xl opacity-20"></i>
-    </div>
-
-    <div class="bg-white rounded-3xl p-5 card-shadow">
-        <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-gray-800 flex items-center gap-2">
-                <i class="fas fa-car text-blue-500"></i> Mashinalari
-            </h3>
-
-            <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-lg font-bold">{{ cars|length }} ta</span>
+        <div class="mt-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 p-4 text-white">
+            <p class="text-sm text-emerald-50">Cashback balansi</p>
+            <p class="text-3xl font-extrabold tabular-nums break-words">{{ user.cashback_balance }} <span class="text-base">so'm</span></p>
         </div>
-        <div class="space-y-3">
+    </section>
+
+    <!-- CASHBACK YECHISH -->
+    {% if request.user.is_staff %}
+    <form method="post" id="withdrawForm" action="{% url 'payments:withdraw_cashback' %}" class="rounded-3xl bg-white p-4 shadow-sm">
+        {% csrf_token %}
+        <input type="hidden" name="user_id" value="{{ user.id }}">
+        <label for="amount" class="mb-2 block font-extrabold">Cashback yechish</label>
+        <div class="flex gap-2">
+            <input type="number" id="amount" name="amount" min="1" step="1" inputmode="numeric" placeholder="Summa" required
+                   class="min-w-0 flex-1 rounded-xl bg-slate-100 px-4 py-3 font-bold outline-none focus:ring-2 focus:ring-rose-400">
+            <button type="submit" class="rounded-xl bg-rose-600 px-5 font-extrabold text-white active:scale-95">Yechish</button>
+        </div>
+    </form>
+    {% endif %}
+
+    <!-- MASHINALAR -->
+    <section class="rounded-3xl bg-white p-4 shadow-sm">
+        <h3 class="mb-3 font-extrabold">Mashinalari <span class="text-slate-400">{{ cars|length }}</span></h3>
+        <div class="space-y-2">
             {% for car in cars %}
-            <div class="flex items-center gap-3 p-3 rounded-2xl bg-gray-50 border border-gray-100">
-                <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm text-blue-600">
-                    <i class="fas fa-car-side"></i>
+            <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 p-3">
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-extrabold">{{ car.model }}</p>
+                    <p class="text-xs text-slate-500">{{ car.year }}-yil</p>
                 </div>
-                <div class="flex-1">
-                    <h4 class="font-bold text-sm text-gray-800">{{ car.model }}</h4>
-                    <p class="text-[11px] text-gray-500 font-medium uppercase tracking-wider">{{ car.plate_number }} • {{ car.year }}-yil</p>
-                </div>
+                <span class="whitespace-nowrap rounded-md border-2 border-slate-900 bg-white px-2 py-0.5 font-mono text-sm font-bold uppercase">{{ car.plate_number }}</span>
             </div>
-  <a href="{% url 'delete_user' user.id %}"
-   onclick="return confirm('Haqiqatan ham ushbu foydalanuvchini tizimdan butunlay o‘chirib tashlamoqchimisiz?')"
-   class="flex items-center justify-center gap-2 w-full py-3 mt-4 rounded-2xl bg-red-50 text-red-600 text-[11px] font-black uppercase tracking-wider hover:bg-red-500 hover:text-white active:scale-[0.97] transition-all duration-300 group">
-    
-    <!-- Ikonka animatsiyasi bilan -->
-    <i class="fas fa-trash-alt text-[10px] group-hover:animate-bounce"></i>
-    
-    <span>Foydalanuvchini o‘chirish</span>
-</a>
             {% empty %}
-            <p class="text-center py-4 text-gray-400 text-sm italic">Hali mashina qo‘shilmagan</p>
+            <p class="py-3 text-center text-sm text-slate-400">Hali mashina qo‘shilmagan</p>
             {% endfor %}
         </div>
-    </div>
+    </section>
 
-    <div class="bg-white rounded-3xl p-5 card-shadow">
-        <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <i class="fas fa-chart-pie text-purple-500"></i> Cashback tarixi
-        </h3>
-        <div class="relative h-64 w-full">
-            <canvas id="cashbackChart"></canvas>
-        </div>
-    </div>
+    <!-- DIAGRAMMA -->
+    <section class="rounded-3xl bg-white p-4 shadow-sm">
+        <h3 class="mb-3 font-extrabold">Cashback tarixi</h3>
+        <div class="relative h-56"><canvas id="cashbackChart"></canvas></div>
+    </section>
 
-    <div class="bg-white rounded-3xl p-5 card-shadow">
-        <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <i class="fas fa-history text-emerald-500"></i> So'nggi to'lovlar
-        </h3>
-        <div class="space-y-4">
+    <!-- TO'LOVLAR -->
+    <section class="rounded-3xl bg-white p-4 shadow-sm">
+        <h3 class="mb-1 font-extrabold">So'nggi to'lovlar</h3>
+        <div class="divide-y divide-slate-100">
             {% for payment in payments %}
-            <div class="relative pl-6 border-l-2 border-dashed border-gray-100 last:border-0 pb-2">
-                <div class="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-white border-4 border-emerald-400"></div>
-                <div class="flex justify-between items-start mb-1">
-                    <span class="text-sm font-bold text-gray-800">{{ payment.amount }} so'm</span>
-                    <span class="text-[10px] text-gray-400 uppercase font-bold">{{ payment.created_at|date:"d.m.Y" }}</span>
+            <div class="flex items-center justify-between py-3">
+                <div>
+                    <p class="text-sm font-extrabold">{{ payment.amount }} so'm</p>
+                    <p class="text-xs text-slate-500">{{ payment.created_at|date:"d.m.Y" }}</p>
                 </div>
-                <div class="bg-emerald-50 inline-block px-2 py-0.5 rounded text-[11px] font-bold text-emerald-600">
-                    +{{ payment.cashback }} cashback
-                </div>
+                <span class="text-sm font-bold text-emerald-600">+{{ payment.cashback }} cashback</span>
             </div>
             {% empty %}
-            <div class="text-center py-6 text-gray-400 text-sm italic">
-                <i class="fas fa-receipt mb-2 text-2xl block opacity-20"></i>
-                Hali to‘lov qilinmagan
-            </div>
+            <p class="py-4 text-center text-sm text-slate-400">Hali to‘lov qilinmagan</p>
             {% endfor %}
         </div>
-    </div>
+    </section>
 
+    <!-- O'CHIRISH -->
+    {% if request.user.is_staff %}
+    <a href="{% url 'delete_user' user.id %}"
+       onclick="return confirm('Foydalanuvchi butunlay o‘chirilsinmi?')"
+       class="block rounded-2xl bg-red-50 py-3 text-center text-sm font-extrabold text-red-600">
+        <i class="fas fa-trash-alt mr-1"></i> Foydalanuvchini o‘chirish
+    </a>
+    {% endif %}
 </main>
 
+<!-- TASDIQLASH OYNASI -->
+<dialog id="confirmModal" class="m-auto w-[calc(100%-2rem)] max-w-xs rounded-3xl p-6 text-center shadow-2xl">
+    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-2xl text-rose-600">
+        <i class="fas fa-money-bill-transfer"></i>
+    </div>
+    <h3 class="mt-4 text-lg font-extrabold">Cashback yechilsinmi?</h3>
+    <p id="confirmSum" class="mt-2 text-3xl font-extrabold text-rose-600"></p>
+    <p class="mt-1 text-sm text-slate-500">Bu amalni ortga qaytarib bo'lmaydi</p>
+    <div class="mt-6 grid grid-cols-2 gap-2">
+        <button type="button" id="cancelBtn" class="rounded-2xl bg-slate-100 py-3 font-bold">Bekor qilish</button>
+        <button type="button" id="okBtn" class="rounded-2xl bg-rose-600 py-3 font-bold text-white disabled:opacity-60">Ha, yechish</button>
+    </div>
+</dialog>
+
 <script>
-const ctx = document.getElementById('cashbackChart');
-new Chart(ctx, {
+(() => {
+    const form = document.getElementById('withdrawForm');
+    if (!form) return;
+
+    const modal = document.getElementById('confirmModal');
+    const okBtn = document.getElementById('okBtn');
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const sum = Number(form.elements.amount.value);
+        document.getElementById('confirmSum').textContent = sum.toLocaleString('ru-RU') + " so'm";
+        modal.showModal();
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', () => modal.close());
+
+    okBtn.addEventListener('click', () => {
+        okBtn.disabled = true;
+        form.submit();
+    });
+})();
+
+new Chart(document.getElementById('cashbackChart'), {
     type: 'doughnut',
     data: {
         labels: {{ history_labels|safe }},
         datasets: [{
             data: {{ history_data|safe }},
-            backgroundColor: [
-                '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f59e0b'
-            ],
-            hoverOffset: 10,
-            borderWidth: 0,
-            borderRadius: 10
+            backgroundColor: ['#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f59e0b'],
+            borderWidth: 0
         }]
     },
     options: {
-        responsive: true,
         maintainAspectRatio: false,
         cutout: '70%',
-        plugins: {
-            legend: {
-                position: 'bottom',
-                labels: {
-                    usePointStyle: true,
-                    padding: 20,
-                    font: { size: 11, weight: 'bold' }
-                }
-            }
-        }
+        plugins: { legend: { position: 'bottom' } }
     }
 });
 </script>
-
 </body>
 </html>

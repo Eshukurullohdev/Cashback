@@ -4,71 +4,75 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ehtiyot qism qo‘shish</title>
-
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: sans-serif; background: #f8fafc; }
-
-        .input {
-            width: 100%;
-            padding: 14px;
-            border-radius: 16px;
-            background: #f1f5f9;
-            border: 2px solid transparent;
-            font-weight: 700;
-            outline: none;
-        }
-
-        .input:focus {
-            background: white;
-            border-color: #10b981;
-        }
-
-        select.input {
-            appearance: none;
-        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .field { width: 100%; padding: 13px 15px; font-size: 16px; font-weight: 600;
+                 background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; outline: none; }
+        .field:focus { background: #fff; border-color: #059669; box-shadow: 0 0 0 4px #10b98122; }
     </style>
 </head>
+<body class="min-h-screen bg-slate-100 text-slate-900 pb-8">
 
-<body class="p-4">
+    <header class="bg-[#0b1530] text-white px-5 pt-5 pb-16">
+        <div class="max-w-md mx-auto">
+            <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-white">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+            <h1 class="mt-4 text-2xl font-extrabold">Ehtiyot qism qo‘shish</h1>
+        </div>
+    </header>
 
-<div class="max-w-md mx-auto">
+    <main class="max-w-md mx-auto px-4 -mt-10">
+        <form method="post" enctype="multipart/form-data" id="productForm" class="space-y-3 rounded-3xl bg-white p-4 shadow-xl">
+            {% csrf_token %}
 
-    <h1 class="text-2xl font-black mb-6">Ehtiyot qism qo‘shish</h1>
+            <label class="relative flex h-44 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 focus-within:border-emerald-600">
+                <span class="text-center text-sm font-semibold text-slate-500">
+                    <i class="fas fa-camera mb-2 block text-2xl text-emerald-600"></i>Rasm tanlang
+                </span>
+                <img id="preview" alt="Tanlangan rasm" class="absolute inset-0 hidden h-full w-full bg-white object-contain">
+                <input type="file" name="image" id="image" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" required>
+            </label>
 
-    <form method="post" enctype="multipart/form-data" class="space-y-4">
-        {% csrf_token %}
+            <input type="text" name="name" placeholder="Mahsulot nomi" class="field" required>
 
-        <input type="text" name="name" placeholder="Mahsulot nomi" class="input" required>
+            <select name="category" class="field" required>
+                <option value="">Kategoriya tanlang</option>
+                <option value="elektrikjan">Elektrikjan</option>
+                <option value="avto_bezak">Avto Bezak</option>
+                <option value="mator_xadavoy">Mator Xadavoy</option>
+                <option value="chexol_polik">Chexol Polik</option>
+                <option value="moy_antifriz">Moy Antifriz</option>
+            </select>
 
-        <!-- CATEGORY FIXED -->
-<select name="category" class="input" required>
-    <option value="">Kategoriya tanlang</option>
+            <input type="text" name="price" placeholder="Narx (so‘m)" inputmode="numeric" class="field"
+                   oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
 
-    <option value="elektrikjan">Elektrikjan</option>
-    <option value="avto_bezak">Avto Bezak</option>
-    <option value="mator_xadavoy">Mator Xadavoy</option>
-    <option value="chexol_polik">Chexol Polik</option>
-    <option value="moy_antifriz">Moy Antifriz</option>
-</select>
+            <input type="tel" name="phone" placeholder="+998 90 123 45 67" class="field" required>
 
-        <input type="text" name="price" placeholder="Narx" class="input" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+            <textarea name="description" placeholder="Izoh" rows="3" class="field resize-none"></textarea>
 
-        <input type="text" name="phone" placeholder="+998..." class="input" required>
+            <button type="submit" id="submitBtn" class="w-full rounded-2xl bg-emerald-600 py-4 font-extrabold text-white hover:bg-emerald-700 active:scale-[0.98] transition disabled:opacity-60">
+                <i class="fas fa-plus mr-2"></i>Qo‘shish
+            </button>
+        </form>
+    </main>
 
-        <input type="file" name="image" class="input" required>
+    <script>
+        const preview = document.getElementById('preview');
 
-        <textarea name="description" placeholder="Izoh" class="input"></textarea>
+        document.getElementById('image').addEventListener('change', e => {
+            const file = e.target.files[0];
+            preview.classList.toggle('hidden', !file);
+            if (file) preview.src = URL.createObjectURL(file);
+        });
 
-        <button class="w-full bg-emerald-500 text-white py-4 rounded-2xl font-black">
-            Qo‘shish
-        </button>
-
-    </form>
-
-</div>
-
+        document.getElementById('productForm').addEventListener('submit', () => {
+            document.getElementById('submitBtn').disabled = true;
+        });
+    </script>
 </body>
 </html>

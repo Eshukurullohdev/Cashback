@@ -110,3 +110,7 @@ def dashboard_view(request):
 
 def splash_view(request):
     return render(request, 'splash.html')
+
+
+def master_with_contact(request):
+    return render(request, "master_with_contact.html")

@@ -2,188 +2,82 @@
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>To'lovni tasdiqlash</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
-        
-        .upload-area {
-            border: 2px dashed #e2e8f0;
-            transition: all 0.3s ease;
-        }
-        .upload-area.dragover {
-            border-color: #6366f1;
-            background-color: #f5f3ff;
-        }
-        .glass-header {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
 </head>
-<body class="pb-10">
+<body class="min-h-screen bg-slate-100 text-slate-900 pb-8">
 
-    <div class="fixed top-0 left-0 right-0 glass-header p-4 flex items-center justify-between z-50">
-        <a href="{% url 'dashboard' %}" class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 text-gray-600 active:scale-90 transition">
-            <i class="fas fa-chevron-left text-sm"></i>
-        </a>
-        <h1 class="font-extrabold text-gray-800 tracking-tight text-center flex-1 text-base">To'lovni tasdiqlash</h1>
-        <div class="w-10"></div>
-    </div>
-
-    <main class="pt-24 px-5 max-w-md mx-auto">
-        
-        <div class="bg-indigo-600 rounded-[32px] p-6 mb-5 text-white shadow-xl shadow-indigo-100 flex items-center justify-between">
-            <div>
-                <p class="text-indigo-200 text-[10px] font-black uppercase tracking-widest mb-1">
-                    Ehson summasi
-                </p>
-                <p class="text-2xl font-black italic">
-                    💗 <span class="text-sm font-normal">Ixtiyoriy summani o'tkazing</span>
-                </p>
-                <p class="text-indigo-100/90 text-[11px] mt-2 font-medium">
-                    Sizning ehsoningiz kimningdir hayotiga nur olib kiradi 🤍
-                </p>
-            </div>
-            <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-md shrink-0">
-                <i class="fas fa-receipt text-xl"></i>
-            </div>
-        </div>
-
-        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-[28px] p-6 mb-6 text-white shadow-lg relative overflow-hidden group">
-            <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-white/5 rounded-full blur-2xl"></div>
-            <div class="absolute -left-10 -top-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-xl"></div>
-            
-            <div class="flex justify-between items-start mb-6 relative z-10">
-                <div class="flex flex-col">
-                    <span class="text-[9px] font-black tracking-[2px] uppercase opacity-60">Qabul qiluvchi karta</span>
-                    <span class="text-xs font-black tracking-widest text-indigo-400 mt-0.5">HUMO</span>
-                </div>
-                <i class="fas fa-microchip text-2xl text-amber-400/80"></i>
-            </div>
-
-            <div class="mb-5 relative z-10">
-                <span class="text-[10px] font-bold text-slate-400 block mb-1 uppercase tracking-wider">Karta raqami</span>
-                <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-xl border border-white/10 backdrop-blur-sm">
-                    <span id="card-number" class="text-base font-black tracking-widest font-mono text-slate-100">
-                        9860 1601 0240 4060
-                    </span>
-                    <button onclick="copyCardNumber()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 flex items-center justify-center transition text-indigo-300 hover:text-white" title="Nusxa olish">
-                        <i id="copy-icon" class="far fa-copy text-xs"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="relative z-10 flex justify-between items-end">
-                <div class="flex flex-col">
-                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Karta egasi</span>
-                    <span class="text-sm font-extrabold tracking-wide text-slate-200 mt-0.5 uppercase">
-                        Sharobiddinov Sherali
-                    </span>
-                </div>
-                <i class="fas fa-shield-halved text-slate-500 text-sm opacity-60"></i>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-[40px] shadow-[0_15px_50px_rgba(0,0,0,0.03)] border border-slate-100 p-6">
-            <h2 class="text-base font-black text-slate-800 mb-1">Chekni yuklang</h2>
-            <p class="text-xs text-slate-400 mb-5 font-medium">To'lov screenshotini tanlang yoki shu yerga tashlang</p>
-
-            <form method="post" enctype="multipart/form-data" id="payment-form">
-                {% csrf_token %}
-
-                <div id="drop-zone" class="upload-area rounded-[24px] p-6 text-center cursor-pointer mb-5 relative overflow-hidden bg-slate-50/50">
-                    <input type="file" name="screenshot" id="file-input" required accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer z-10">
-                    
-                    <div id="upload-placeholder">
-                        <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 text-indigo-500 shadow-sm border border-slate-100">
-                            <i class="fas fa-cloud-upload-alt text-xl"></i>
-                        </div>
-                        <p class="text-xs font-black text-slate-700">Rasm tanlash yoki tashlash</p>
-                        <p class="text-[9px] text-slate-400 mt-1 uppercase font-black tracking-wider">PNG, JPG yoki JPEG</p>
-                    </div>
-
-                    <div id="preview-container" class="hidden">
-                        <img id="image-preview" src="#" alt="Preview" class="mx-auto rounded-xl max-h-40 shadow-sm">
-                        <p class="mt-2.5 text-[11px] text-indigo-600 font-black truncate px-4" id="file-name"></p>
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full bg-slate-900 text-white font-black py-3.5 rounded-2xl shadow-lg shadow-slate-100 hover:bg-slate-800 active:scale-[0.98] transition-all text-sm uppercase tracking-wider flex items-center justify-center gap-2">
-                    <i class="fas fa-paper-plane text-xs opacity-70"></i> 
-                    <span>Chekni tasdiqlashga yuborish</span>
-                </button>
-            </form>
-        </div>
-
-        <div class="mt-6">
-            <a href="{% url 'dashboard' %}" class="flex items-center justify-center gap-2 text-xs font-bold text-slate-400 hover:text-slate-800 transition-colors py-2">
-                <i class="fas fa-house text-[10px]"></i>
-                <span>Bosh sahifaga qaytish</span>
+    <header class="bg-[#0b1530] text-white px-5 pt-5 pb-16">
+        <div class="max-w-md mx-auto">
+            <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-white">
+                <i class="fas fa-arrow-left"></i> Dashboard
             </a>
+            <h1 class="mt-4 text-2xl font-extrabold">Ehson qilish</h1>
+            <p class="mt-1 text-sm text-slate-400">Sizning ehsoningiz kimningdir hayotiga nur olib kiradi 🤍</p>
         </div>
+    </header>
 
-        <div class="mt-6 flex items-center justify-center gap-2 opacity-30">
-            <i class="fas fa-shield-alt text-xs"></i>
-            <span class="text-[9px] font-black uppercase tracking-widest">Xavfsiz ulanish</span>
-        </div>
+    <main class="max-w-md mx-auto px-4 -mt-10 space-y-3">
 
+        <!-- 1-QADAM: KARTA -->
+        <section class="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-700 p-5 text-white shadow-xl">
+            <p class="text-sm font-semibold text-emerald-50">1. Ixtiyoriy summani o'tkazing</p>
+
+            <div class="mt-5 flex items-center justify-between gap-2">
+                <span class="font-mono text-lg sm:text-xl font-bold whitespace-nowrap">9860 1601 0240 4060</span>
+                <button type="button" id="copyBtn" class="rounded-xl bg-white px-3 py-2 text-xs font-extrabold text-emerald-800 active:scale-95">
+                    Nusxalash
+                </button>
+            </div>
+
+            <div class="mt-4 flex items-end justify-between">
+                <span class="text-sm font-semibold">Sharobiddinov Sherali</span>
+                <span class="text-sm font-extrabold">HUMO</span>
+            </div>
+        </section>
+
+        <!-- 2-QADAM: CHEK -->
+        <form method="post" enctype="multipart/form-data" id="payment-form" class="rounded-3xl bg-white p-4 shadow-sm">
+            {% csrf_token %}
+            <p class="mb-3 text-sm font-extrabold">2. Chek skrinshotini yuklang</p>
+
+            <label class="relative flex h-44 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 focus-within:border-emerald-600">
+                <span class="text-center text-sm font-semibold text-slate-500">
+                    <i class="fas fa-cloud-arrow-up mb-2 block text-2xl text-emerald-600"></i>Rasm tanlang
+                </span>
+                <img id="preview" alt="Tanlangan chek" class="absolute inset-0 hidden h-full w-full bg-white object-contain">
+                <input type="file" name="screenshot" id="file-input" accept="image/*" required class="absolute inset-0 cursor-pointer opacity-0">
+            </label>
+
+            <button type="submit" id="submitBtn" class="mt-3 w-full rounded-2xl bg-[#0b1530] py-4 font-extrabold text-white active:scale-[0.98] transition disabled:opacity-60">
+                <i class="fas fa-paper-plane mr-2"></i>Chekni yuborish
+            </button>
+        </form>
     </main>
 
     <script>
-        const fileInput = document.getElementById('file-input');
-        const dropZone = document.getElementById('drop-zone');
-        const placeholder = document.getElementById('upload-placeholder');
-        const previewContainer = document.getElementById('preview-container');
-        const previewImage = document.getElementById('image-preview');
-        const fileNameLabel = document.getElementById('file-name');
-
-        // Rasm yuklanganda ekranda ko'rsatish
-        fileInput.addEventListener('change', function(e) {
+        const preview = document.getElementById('preview');
+        document.getElementById('file-input').addEventListener('change', e => {
             const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    previewImage.src = e.target.result;
-                    placeholder.classList.add('hidden');
-                    previewContainer.classList.remove('hidden');
-                    fileNameLabel.textContent = file.name;
-                }
-                reader.readAsDataURL(file);
-            }
+            preview.classList.toggle('hidden', !file);
+            if (file) preview.src = URL.createObjectURL(file);
         });
 
-        // Drag and Drop effektlari
-        ['dragenter', 'dragover'].forEach(eventName => {
-            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        const copyBtn = document.getElementById('copyBtn');
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText('9860160102404060')
+                .then(() => copyBtn.textContent = 'Nusxalandi ✓')
+                .catch(() => copyBtn.textContent = "Qo'lda ko'chiring");
+            setTimeout(() => copyBtn.textContent = 'Nusxalash', 2000);
         });
 
-        ['dragleave', 'drop'].forEach(eventName => {
-            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        document.getElementById('payment-form').addEventListener('submit', () => {
+            document.getElementById('submitBtn').disabled = true;
         });
-
-        // 📋 KARTA RAQAMINI NUSXALASH SCRIPT-I
-        function copyCardNumber() {
-            const cardNumber = "9860160102404060";
-            navigator.clipboard.writeText(cardNumber).then(() => {
-                const icon = document.getElementById('copy-icon');
-                
-                // Ikonkani yashil muvaffaqiyat belgisiga almashtirish
-                icon.className = "fas fa-check text-emerald-400";
-                
-                // 2 sekunddan keyin eski holiga qaytarish
-                setTimeout(() => {
-                    icon.className = "far fa-copy text-xs";
-                }, 2000);
-            }).catch(err => {
-                console.error('Nusxalashda xatolik: ', err);
-            });
-        }
     </script>
-
 </body>
 </html>
